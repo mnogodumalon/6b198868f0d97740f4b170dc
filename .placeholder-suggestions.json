@@ -1,0 +1,45 @@
+{
+  "PaketeDialog.tsx": {
+    "bezeichnung": "z. B. Grillpaket Klassik",
+    "beschreibung": "Was ist im Paket enthalten?",
+    "preis_pro_person": "z. B. 24,90"
+  },
+  "AllergeneDialog.tsx": {
+    "bezeichnung": "z. B. Gluten, Erdnüsse",
+    "kurzbeschreibung": "Was ist enthalten oder zu beachten?"
+  },
+  "LeihgeschirrDialog.tsx": {
+    "bezeichnung": "z. B. Kaffeetasse weiß",
+    "beschreibung": "Material, Größe, Besonderheiten",
+    "preis_pro_stueck": "z. B. 0,50"
+  },
+  "BestellungenDialog.tsx": {
+    "bestellnummer": "z. B. BE-2026-001",
+    "vereinsname": "z. B. SV Musterdorf",
+    "veranstaltungsdatum": "Wann findet das Fest statt?",
+    "hauptpaket": "Welches Paket?",
+    "extras": "Welche Extras?",
+    "rechnung_vorname": "z. B. Anna",
+    "rechnung_nachname": "z. B. Müller",
+    "rechnung_strasse": "z. B. Hauptstraße",
+    "rechnung_hausnummer": "z. B. 12a",
+    "rechnung_plz": "z. B. 80331",
+    "rechnung_ort": "z. B. München",
+    "rechnung_email": "z. B. anna@verein.de",
+    "liefer_vorname": "z. B. Anna",
+    "liefer_nachname": "z. B. Müller",
+    "liefer_strasse": "z. B. Festplatz",
+    "liefer_hausnummer": "z. B. 1",
+    "liefer_plz": "z. B. 80331",
+    "liefer_ort": "z. B. München",
+    "liefer_email": "z. B. anna@verein.de"
+  },
+  "BestellpositionenDialog.tsx": {
+    "leihgeschirr": "Welches Leihgeschirr?",
+    "anmerkung": "Besondere Wünsche zur Position",
+    "bestellung": "Welche Bestellung?",
+    "gericht": "z. B. Kartoffelsalat",
+    "anzahl": "z. B. 25",
+    "allergene": "Welche Allergene?"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "entities": {
+    "Pakete": {
+      "placeholders_set": 3,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Reine Stammdaten ohne Datumspaar oder Mengenbezug, daher keine Formeln und keine Standardwerte."
+    },
+    "Allergene": {
+      "placeholders_set": 2,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Reine Stammdaten ohne numerische Felder, daher keine Formeln oder Standardwerte."
+    },
+    "Leihgeschirr": {
+      "placeholders_set": 3,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Pure master data with a single price field and no quantity or date pair, so no formula is sensible."
+    },
+    "Bestellungen": {
+      "placeholders_set": 19,
+      "defaults_keys": [
+        "zahlungsstatus"
+      ],
+      "computed_keys": [],
+      "reason": "No formula because the number of persons is not captured, so the price per person from the package cannot be multiplied into a total."
+    },
+    "Bestellpositionen": {
+      "placeholders_set": 6,
+      "defaults_keys": [
+        "anzahl"
+      ],
+      "computed_keys": [],
+      "reason": "Keine Formel, da Leihgeschirr eine Mehrfachauswahl ist und applookup nur bei einzelnen Verknüpfungen funktioniert, daher keine sinnvolle Berechnung möglich."
+    }
+  }
+}

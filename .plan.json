@@ -1,0 +1,302 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Kunden von Vereinsfesten bestellen online Catering: Sie wählen ein Hauptpaket und kreuzen weitere Pakete als Extras an. Je Gericht geben sie Anzahl, zu beachtende Allergene und benötigtes Leihgeschirr an. Rechnungs- und Lieferkontakt werden getrennt mit Name, Adresse, Telefon und E-Mail erfasst. Nach dem Absenden erscheint sofort die Bestellnummer, und die Zahlungsart Karte oder Lastschrift wird gewählt. Das Team sieht alle Bestellungen mit Zahlungsstatus im Überblick.",
+    "outside_users": [
+      {
+        "who": "Kunden von Vereinsfesten",
+        "does": "bestellen Catering mit Paketen, Gerichten, Allergenen, Leihgeschirr, Kontakten und Zahlungsart"
+      }
+    ],
+    "roles": [
+      "Kunde (Verein)",
+      "Catering-Team"
+    ],
+    "main_tasks": [
+      "Bestellung online aufgeben",
+      "Bestellnummer vergeben",
+      "Zahlungsstatus verfolgen",
+      "Pakete, Allergene und Leihgeschirr pflegen"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Catering-Team",
+        "role": "datenverarbeitung",
+        "apps": [
+          "bestellungen",
+          "bestellpositionen",
+          "pakete",
+          "allergene",
+          "leihgeschirr"
+        ]
+      },
+      {
+        "persona": "Inhaber",
+        "role": "administrator",
+        "apps": [
+          "bestellungen",
+          "bestellpositionen",
+          "pakete",
+          "allergene",
+          "leihgeschirr"
+        ]
+      }
+    ],
+    "wish_kind": "plain",
+    "wish_signals": []
+  },
+  "flows": [
+    {
+      "slug": "bestellung-aufgeben",
+      "label": {
+        "de": "Bestellung aufgeben",
+        "en": "Place order"
+      },
+      "description": "Ein Team-Mitglied erfasst eine Cateringbestellung mit Paketen, Gerichten, Allergenen, Leihgeschirr, Rechnungs- und Lieferkontakt sowie Zahlungsart.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "bestellungen",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "vereinsname": "user",
+            "veranstaltungsdatum": "user",
+            "hauptpaket": "picked",
+            "extras": "picked",
+            "rechnung_vorname": "user",
+            "rechnung_nachname": "user",
+            "rechnung_strasse": "user",
+            "rechnung_hausnummer": "user",
+            "rechnung_plz": "user",
+            "rechnung_ort": "user",
+            "rechnung_telefon": "user",
+            "rechnung_email": "user",
+            "liefer_vorname": "user",
+            "liefer_nachname": "user",
+            "liefer_strasse": "user",
+            "liefer_hausnummer": "user",
+            "liefer_plz": "user",
+            "liefer_ort": "user",
+            "liefer_telefon": "user",
+            "liefer_email": "user",
+            "zahlungsart": "user",
+            "zahlungsstatus": "fixed:offen"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        },
+        {
+          "entity": "bestellpositionen",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "bestellung": "picked",
+            "gericht": "user",
+            "anzahl": "user",
+            "allergene": "picked",
+            "leihgeschirr": "picked",
+            "anmerkung": "user"
+          },
+          "multiple": true,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `bestellung-aufgeben` — Bestellung aufgeben\nEin Team-Mitglied erfasst eine Cateringbestellung mit Paketen, Gerichten, Allergenen, Leihgeschirr, Rechnungs- und Lieferkontakt sowie Zahlungsart.\n\n## Your hook — import it, never rebuild what it owns\n`import { useBestellungAufgebenFlow } from '@/lib/journey/flows/BestellungAufgeben';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: hauptpaket, extras, bestellung, allergene, leihgeschirr), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Name des Vereins und Datum des Festes eingeben\n2. Hauptpaket wählen und weitere Pakete als Extras ankreuzen\n3. Rechnungskontakt mit Name, Adresse, Telefon und E-Mail eintragen\n4. Lieferkontakt mit Name, Adresse, Telefon und E-Mail eintragen\n5. Mehrere Gerichte mit Anzahl, zu beachtenden Allergenen und benötigtem Leihgeschirr erfassen\n6. Zahlungsart Karte oder Lastschrift wählen\n7. Absenden und Bestellnummer anzeigen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `bestellungen`:\n    - `vereinsname`: the user enters it (bind it through the layer: form.field/…)\n    - `veranstaltungsdatum`: the user enters it (bind it through the layer: form.field/…)\n    - `hauptpaket`: from the record the user picks in this flow\n    - `extras`: from the record the user picks in this flow\n    - `rechnung_vorname`: the user enters it (bind it through the layer: form.field/…)\n    - `rechnung_nachname`: the user enters it (bind it through the layer: form.field/…)\n    - `rechnung_strasse`: the user enters it (bind it through the layer: form.field/…)\n    - `rechnung_hausnummer`: the user enters it (bind it through the layer: form.field/…)\n    - `rechnung_plz`: the user enters it (bind it through the layer: form.field/…)\n    - `rechnung_ort`: the user enters it (bind it through the layer: form.field/…)\n    - `rechnung_telefon`: the user enters it (bind it through the layer: form.field/…)\n    - `rechnung_email`: the user enters it (bind it through the layer: form.field/…)\n    - `liefer_vorname`: the user enters it (bind it through the layer: form.field/…)\n    - `liefer_nachname`: the user enters it (bind it through the layer: form.field/…)\n    - `liefer_strasse`: the user enters it (bind it through the layer: form.field/…)\n    - `liefer_hausnummer`: the user enters it (bind it through the layer: form.field/…)\n    - `liefer_plz`: the user enters it (bind it through the layer: form.field/…)\n    - `liefer_ort`: the user enters it (bind it through the layer: form.field/…)\n    - `liefer_telefon`: the user enters it (bind it through the layer: form.field/…)\n    - `liefer_email`: the user enters it (bind it through the layer: form.field/…)\n    - `zahlungsart`: the user enters it (bind it through the layer: form.field/…)\n    - `zahlungsstatus`: fixed value `offen` — set it in the plan step's values, never ask\n- creates `bestellpositionen` — SEVERAL per run: `flow.lists.bestellpositionen` holds the entries (add/remove/edit), render the editor's fields inside `<ListEntries list={flow.lists.bestellpositionen}>` on their own step; the plan creates one record per entry:\n    - `bestellung`: from the record the user picks in this flow\n    - `gericht`: the user enters it (bind it through the layer: form.field/…)\n    - `anzahl`: the user enters it (bind it through the layer: form.field/…)\n    - `allergene`: from the record the user picks in this flow\n    - `leihgeschirr`: from the record the user picks in this flow\n    - `anmerkung`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `pakete` columns bezeichnung, beschreibung, preis_pro_person\n- `allergene` columns bezeichnung, kurzbeschreibung\n- `leihgeschirr` columns bezeichnung, preis_pro_stueck\n\n## Narrow these picks (the plan has no filter for them — J-3)\n- `bestellung` picks `bestellungen`, but the plan calls 'zahlungsstatus' its status field: pass `where: { bestellung: r => … }` to the hook so the step offers only the records that belong here (the open ones, the ones of the picked parent) — never every record of every state\n\n## Success page\n- shows: `bestellungen.bestellnummer`\n- next flows to offer: `zahlung-abschliessen`\n\n## Never write these — another flow or a tool owns them\n- `bestellungen.bestellnummer` (owner: tool `bestellnummer-vergeben`)\n"
+    },
+    {
+      "slug": "zahlung-abschliessen",
+      "label": {
+        "de": "Zahlung abschließen",
+        "en": "Complete payment"
+      },
+      "description": "Der Zahlungsstatus einer offenen Bestellung wird auf bezahlt oder fehlgeschlagen gesetzt.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "bestellungen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "zahlungsstatus": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `zahlung-abschliessen` — Zahlung abschließen\nDer Zahlungsstatus einer offenen Bestellung wird auf bezahlt oder fehlgeschlagen gesetzt.\n\n## Your hook — import it, never rebuild what it owns\n`import { useZahlungAbschliessenFlow } from '@/lib/journey/flows/ZahlungAbschliessen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `bestellungen`: `{...flow.picks.bestellungen.select} {...flow.pick('bestellungen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Offene Bestellung wählen\n2. Ergebnis der Zahlung wählen: bezahlt oder fehlgeschlagen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `bestellungen`:\n    - `zahlungsstatus`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `bestellungen` columns bestellnummer, vereinsname, veranstaltungsdatum, zahlungsart, zahlungsstatus\n\n## Success page\n- the review ends with ONE button per way to finish — spread `variants={flow.actions}` onto <SummaryStep>, never write your own confirm buttons: „Als bezahlt markieren“ sets zahlungsstatus=bezahlt; „Als fehlgeschlagen markieren“ sets zahlungsstatus=fehlgeschlagen\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Zahlungsstatus zurück auf offen“ sets zahlungsstatus=offen\n- shows: `bestellungen.zahlungsstatus`\n\n## Never write these — another flow or a tool owns them\n- `bestellungen.vereinsname` (owner: intent `bestellung-aufgeben`)\n- `bestellungen.veranstaltungsdatum` (owner: intent `bestellung-aufgeben`)\n- `bestellungen.hauptpaket` (owner: intent `bestellung-aufgeben`)\n- `bestellungen.extras` (owner: intent `bestellung-aufgeben`)\n- `bestellungen.rechnung_vorname` (owner: intent `bestellung-aufgeben`)\n- `bestellungen.rechnung_nachname` (owner: intent `bestellung-aufgeben`)\n- `bestellungen.rechnung_strasse` (owner: intent `bestellung-aufgeben`)\n- `bestellungen.rechnung_hausnummer` (owner: intent `bestellung-aufgeben`)\n- `bestellungen.rechnung_plz` (owner: intent `bestellung-aufgeben`)\n- `bestellungen.rechnung_ort` (owner: intent `bestellung-aufgeben`)\n- `bestellungen.rechnung_telefon` (owner: intent `bestellung-aufgeben`)\n- `bestellungen.rechnung_email` (owner: intent `bestellung-aufgeben`)\n- `bestellungen.liefer_vorname` (owner: intent `bestellung-aufgeben`)\n- `bestellungen.liefer_nachname` (owner: intent `bestellung-aufgeben`)\n- `bestellungen.liefer_strasse` (owner: intent `bestellung-aufgeben`)\n- `bestellungen.liefer_hausnummer` (owner: intent `bestellung-aufgeben`)\n- `bestellungen.liefer_plz` (owner: intent `bestellung-aufgeben`)\n- `bestellungen.liefer_ort` (owner: intent `bestellung-aufgeben`)\n- `bestellungen.liefer_telefon` (owner: intent `bestellung-aufgeben`)\n- `bestellungen.liefer_email` (owner: intent `bestellung-aufgeben`)\n- `bestellungen.zahlungsart` (owner: intent `bestellung-aufgeben`)\n- `bestellpositionen.bestellung` (owner: intent `bestellung-aufgeben`)\n- `bestellpositionen.gericht` (owner: intent `bestellung-aufgeben`)\n- `bestellpositionen.anzahl` (owner: intent `bestellung-aufgeben`)\n- `bestellpositionen.allergene` (owner: intent `bestellung-aufgeben`)\n- `bestellpositionen.leihgeschirr` (owner: intent `bestellung-aufgeben`)\n- `bestellpositionen.anmerkung` (owner: intent `bestellung-aufgeben`)\n- `bestellungen.bestellnummer` (owner: tool `bestellnummer-vergeben`)\n"
+    }
+  ],
+  "public_pages": [
+    {
+      "slug": "catering-bestellen",
+      "purpose": "Kunden von Vereinsfesten bestellen ohne Login Catering: Sie tragen Vereinsnamen und Datum des Festes ein, wählen ein Hauptpaket und kreuzen weitere Pakete als Extras an. Je Gericht geben sie Anzahl, zu beachtende Allergene und benötigtes Leihgeschirr an, dazu Rechnungs- und Lieferkontakt sowie die Zahlungsart. Nach dem Absenden erscheint die Bestellnummer in der neuen Zeile der Bestellliste.",
+      "designed": false,
+      "view": false,
+      "publish": true,
+      "lists": [
+        {
+          "entity": "pakete",
+          "columns": [
+            "bezeichnung",
+            "beschreibung",
+            "preis_pro_person"
+          ],
+          "filter": null,
+          "max_records": null
+        },
+        {
+          "entity": "allergene",
+          "columns": [
+            "bezeichnung",
+            "kurzbeschreibung"
+          ],
+          "filter": null,
+          "max_records": null
+        },
+        {
+          "entity": "leihgeschirr",
+          "columns": [
+            "bezeichnung",
+            "beschreibung",
+            "preis_pro_stueck"
+          ],
+          "filter": null,
+          "max_records": null
+        }
+      ],
+      "creates": [
+        {
+          "entity": "bestellungen",
+          "fields": {
+            "vereinsname": "user",
+            "veranstaltungsdatum": "user",
+            "hauptpaket": "picked",
+            "extras": "picked",
+            "rechnung_vorname": "user",
+            "rechnung_nachname": "user",
+            "rechnung_strasse": "user",
+            "rechnung_hausnummer": "user",
+            "rechnung_plz": "user",
+            "rechnung_ort": "user",
+            "rechnung_telefon": "user",
+            "rechnung_email": "user",
+            "liefer_vorname": "user",
+            "liefer_nachname": "user",
+            "liefer_strasse": "user",
+            "liefer_hausnummer": "user",
+            "liefer_plz": "user",
+            "liefer_ort": "user",
+            "liefer_telefon": "user",
+            "liefer_email": "user",
+            "zahlungsart": "user"
+          },
+          "fixed": {
+            "zahlungsstatus": "offen"
+          },
+          "multiple": false,
+          "show_when": [],
+          "previews": [],
+          "derived": []
+        },
+        {
+          "entity": "bestellpositionen",
+          "fields": {
+            "bestellung": "picked",
+            "gericht": "user",
+            "anzahl": "user",
+            "allergene": "picked",
+            "leihgeschirr": "picked",
+            "anmerkung": "user"
+          },
+          "fixed": {},
+          "multiple": true,
+          "show_when": [],
+          "previews": [],
+          "derived": []
+        }
+      ],
+      "visitor_fields": [],
+      "page_sets": [],
+      "record_key": {},
+      "editable": {},
+      "edit_own": false,
+      "link_param": null,
+      "door_per_record": null,
+      "vote": null,
+      "entry": null,
+      "brief": "# Public page `catering-bestellen`\nKunden von Vereinsfesten bestellen ohne Login Catering: Sie tragen Vereinsnamen und Datum des Festes ein, wählen ein Hauptpaket und kreuzen weitere Pakete als Extras an. Je Gericht geben sie Anzahl, zu beachtende Allergene und benötigtes Leihgeschirr an, dazu Rechnungs- und Lieferkontakt sowie die Zahlungsart. Nach dem Absenden erscheint die Bestellnummer in der neuen Zeile der Bestellliste.\n\n## Lists (declare exactly these in the surface)\n- `pakete`: columns `bezeichnung`, `beschreibung`, `preis_pro_person`\n- `allergene`: columns `bezeichnung`, `kurzbeschreibung`\n- `leihgeschirr`: columns `bezeichnung`, `beschreibung`, `preis_pro_stueck`\n\n## Creates (declare exactly these in the surface)\n- `bestellungen`: visitor fields `vereinsname`, `veranstaltungsdatum`, `hauptpaket`, `extras`, `rechnung_vorname`, `rechnung_nachname`, `rechnung_strasse`, `rechnung_hausnummer`, `rechnung_plz`, `rechnung_ort`, `rechnung_telefon`, `rechnung_email`, `liefer_vorname`, `liefer_nachname`, `liefer_strasse`, `liefer_hausnummer`, `liefer_plz`, `liefer_ort`, `liefer_telefon`, `liefer_email`, `zahlungsart`; preset_fields {\"zahlungsstatus\": \"offen\"}\n- `bestellpositionen`: visitor fields `bestellung`, `gericht`, `anzahl`, `allergene`, `leihgeschirr`, `anmerkung`\n\n## Availability — mechanical, write nothing for it\nA picker (`useRecordSearch`) never offers a record another record already takes (a booked slot) — the layer leaves it out. To SHOW booked periods, call `useOccupancy(port, '<entity>')` and hand `blocked` to AvailabilityRangePicker; the integration gives the page exactly that read (dates or the reference, never who booked). Never declare a list of bookings with names or contacts to work availability out yourself.\n\nPublish: never from here — every page starts as a draft; the owner publishes it under Verwaltung → Öffentliche Seiten after the build (the plan wishes it published)\n"
+    }
+  ],
+  "tools": [
+    {
+      "id": "bestellnummer-vergeben",
+      "purpose": "Vergibt bei jeder neuen Bestellung die nächste laufende Bestellnummer (höchste vergebene Nummer plus 1 über alle Bestellungen). Das Formular und die öffentliche Seite lassen das Feld aus."
+    }
+  ],
+  "covered_by_platform": [
+    {
+      "wish": "Pakete, Allergene und Leihgeschirr als Listen pflegen",
+      "feature": "record_form"
+    },
+    {
+      "wish": "Bestellungen durchsuchen und nach Zahlungsstatus auswerten",
+      "feature": "distribution_view"
+    }
+  ],
+  "ownership": {
+    "bestellungen": {
+      "vereinsname": "intent:bestellung-aufgeben",
+      "veranstaltungsdatum": "intent:bestellung-aufgeben",
+      "hauptpaket": "intent:bestellung-aufgeben",
+      "extras": "intent:bestellung-aufgeben",
+      "rechnung_vorname": "intent:bestellung-aufgeben",
+      "rechnung_nachname": "intent:bestellung-aufgeben",
+      "rechnung_strasse": "intent:bestellung-aufgeben",
+      "rechnung_hausnummer": "intent:bestellung-aufgeben",
+      "rechnung_plz": "intent:bestellung-aufgeben",
+      "rechnung_ort": "intent:bestellung-aufgeben",
+      "rechnung_telefon": "intent:bestellung-aufgeben",
+      "rechnung_email": "intent:bestellung-aufgeben",
+      "liefer_vorname": "intent:bestellung-aufgeben",
+      "liefer_nachname": "intent:bestellung-aufgeben",
+      "liefer_strasse": "intent:bestellung-aufgeben",
+      "liefer_hausnummer": "intent:bestellung-aufgeben",
+      "liefer_plz": "intent:bestellung-aufgeben",
+      "liefer_ort": "intent:bestellung-aufgeben",
+      "liefer_telefon": "intent:bestellung-aufgeben",
+      "liefer_email": "intent:bestellung-aufgeben",
+      "zahlungsart": "intent:bestellung-aufgeben",
+      "zahlungsstatus": "intent:zahlung-abschliessen",
+      "bestellnummer": "tool:bestellnummer-vergeben"
+    },
+    "bestellpositionen": {
+      "bestellung": "intent:bestellung-aufgeben",
+      "gericht": "intent:bestellung-aufgeben",
+      "anzahl": "intent:bestellung-aufgeben",
+      "allergene": "intent:bestellung-aufgeben",
+      "leihgeschirr": "intent:bestellung-aufgeben",
+      "anmerkung": "intent:bestellung-aufgeben"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Neue Bestellungen mit offenem Zahlungsstatus",
+      "Anstehende Feste nach Datum",
+      "Fehlgeschlagene Zahlungen"
+    ],
+    "hints": [
+      "Bestellungen nach Zahlungsstatus gruppieren",
+      "Bestellpositionen je Bestellung mit Allergenen anzeigen"
+    ],
+    "views": [],
+    "writes": [],
+    "wishes": []
+  }
+}
