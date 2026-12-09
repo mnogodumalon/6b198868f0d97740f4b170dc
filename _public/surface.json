@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "slug": "catering-bestellen",
+      "component": "CateringBestellen",
+      "title": "Catering bestellen",
+      "endpoints": [
+        {
+          "entity": "pakete",
+          "op": "list",
+          "fields": [
+            "bezeichnung",
+            "beschreibung",
+            "preis_pro_person"
+          ],
+          "max_records": 200
+        },
+        {
+          "entity": "allergene",
+          "op": "list",
+          "fields": [
+            "bezeichnung",
+            "kurzbeschreibung"
+          ],
+          "max_records": 100
+        },
+        {
+          "entity": "leihgeschirr",
+          "op": "list",
+          "fields": [
+            "bezeichnung",
+            "beschreibung",
+            "preis_pro_stueck"
+          ],
+          "max_records": 200
+        },
+        {
+          "entity": "bestellungen",
+          "op": "create",
+          "fields": [
+            "vereinsname",
+            "veranstaltungsdatum",
+            "hauptpaket",
+            "extras",
+            "rechnung_vorname",
+            "rechnung_nachname",
+            "rechnung_strasse",
+            "rechnung_hausnummer",
+            "rechnung_plz",
+            "rechnung_ort",
+            "rechnung_telefon",
+            "rechnung_email",
+            "liefer_vorname",
+            "liefer_nachname",
+            "liefer_strasse",
+            "liefer_hausnummer",
+            "liefer_plz",
+            "liefer_ort",
+            "liefer_telefon",
+            "liefer_email",
+            "zahlungsart"
+          ],
+          "preset_fields": {
+            "zahlungsstatus": "offen"
+          }
+        },
+        {
+          "entity": "bestellpositionen",
+          "op": "create",
+          "fields": [
+            "bestellung",
+            "gericht",
+            "anzahl",
+            "allergene",
+            "leihgeschirr",
+            "anmerkung"
+          ]
+        }
+      ]
+    }
+  ]
+}
